@@ -467,5 +467,5 @@ Behaviour of `handle`:
   - A follow-up answered without the wake word.
   - Stop the brain (`docker stop destiny-brain`): Destiny says the nap line and a timer still works. Then start it again.
   - Record latency for 5 Tier 1 and 5 Tier 2 questions in `docs/voice-pe-setup.md`'s table.
-- [ ] **Step 6: Parent page.** `http://192.168.86.143:8000/parent` shows the requests and costs.
+- [ ] **Step 6: Parent page.** `http://<PC_IP>:8000/parent` shows the requests and costs.
 - [ ] **Step 7: Close out.** Update the project log with results, commit, and report honestly, including any doc step that didn't match.
