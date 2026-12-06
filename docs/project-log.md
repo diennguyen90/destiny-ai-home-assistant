@@ -13,9 +13,10 @@ What she can do now:
 - stories, jokes and quizzes, translation, time and date, timers, the shopping list
 - current home weather and a 3-day forecast
 - live questions from the web: news, sports (the 49ers and Nuggets by default), schedules, prices
+- one-time reminders pushed to the phone, and reading or adding calendar events (once Google Calendar is linked)
 
 What she can't do yet:
-- calendar and reminders (next)
+- Google Calendar is not linked yet (family to follow the [setup guide](google-calendar-setup.md))
 - knowing who is speaking, music, smart-device control (deliberately off)
 
 ## Roadmap (reprioritised 2026-11-07: learning first, smart home second)
@@ -35,6 +36,19 @@ What she can't do yet:
    - move to an always-on mini PC
 
 ## Log
+
+### 2026-11-26: Reminders and calendar
+
+- **Reminders** (built, one-time only):
+  - "Remind me at 5 to take out the trash" or "in 20 minutes". She can list and cancel them too.
+  - The brain stores them in its own database and a background scheduler checks every 15 seconds, then pushes each one to the phone through HA notify (`mobile_app_iphone`). They survive restarts. More than 5 minutes late is sent as "(Late)"; more than 24 hours late is dropped.
+  - Limits: 200 characters, up to a year ahead, 50 pending.
+  - Reminders don't touch Google Calendar (a deliberate choice, to avoid clutter).
+- **Calendar**: she reads events for a day or up to 14 days, and adds events (timed or all day). Editing and deleting events isn't supported. Any HA calendar entity works: the brain uses `DESTINY_CALENDAR_ENTITY` or else the first `calendar.*` it finds (cached 5 minutes). Until one exists she says "The family calendar isn't connected yet."
+- **Household tool loop**: the brain runs these tools itself (up to 3 rounds per answer), and reminder or calendar words route to Haiku.
+- **To do (family):** link Google Calendar in Home Assistant using the [setup guide](google-calendar-setup.md) (Web application OAuth client; publish the app so it doesn't expire weekly). Then verify with "What's on our calendar today?".
+- **Next:** speaker awareness and per-person reminders, then the "Destiny" wake word.
+- Spec: [calendar and reminders design](superpowers/specs/2026-11-26-calendar-reminders-design.md); plan: [calendar and reminders plan](superpowers/plans/2026-11-26-calendar-reminders.md).
 
 ### 2026-11-26: Internet search, plus streaming answers
 
@@ -85,7 +99,7 @@ What she can't do yet:
 - **Voice** changed to Piper `en_US-lessac-high` (American female).
 - **Audio:** the built-in speaker gets scratchy at full volume. Keep it around 70–80%, or use a 3.5 mm speaker.
 - **Settings and accounts:**
-  - Parent cost page at `http://192.168.86.143:8000/parent` (PIN-protected).
+  - Parent cost page at `http://<PC_IP>:8000/parent` (PIN-protected).
   - Firewall rule for TCP 8000, Private profile only.
   - New non-admin HA user `destiny-brain` for the brain's token.
 - **Fixed during review:**
@@ -98,13 +112,13 @@ What she can't do yet:
 
 ### 2026-11-17: Wake word decision
 
-- The custom wake word will be **"Destiny"** (not "Hey Destiny"), so Oliver can wake her by shouting her name.
+- The custom wake word will be **"Destiny"** (not "Hey Destiny"), so the toddler can wake her by shouting her name.
 - If false wake-ups get annoying, we retrain for "Hey Destiny".
 - "Okay Nabu" stays as a second, backup wake word.
-- Scheduled alongside Phase 2 milestone 2 (profiles, Oliver mode).
+- Scheduled alongside Phase 2 milestone 2 (profiles, toddler mode).
 - Needs a custom-trained microWakeWord model and custom ESPHome firmware on the Voice PE, built from an ESPHome container. After that, firmware updates are done manually.
 
-### 2026-11-17: Phase 2 input: model routing (from Andrew)
+### 2026-11-17: Phase 2 input: model routing (advice from a friend)
 
 - **Advice:** use a cheap "decision" model to route requests, so simple things go to tiny or free models and complex ones to bigger models. Add logging and guardrails to see where it's lapsing. Try cheap models (DeepSeek Flash, GLM Flash, Cloudflare Workers AI) for cheap tasks. Start simple and expand when needed.
 - **Adapted for Destiny:**
@@ -124,10 +138,10 @@ What she can't do yet:
   - Only the weather entity is exposed, and "Expose new entities" is turned off.
 - **Claude instructions:** replaced with the tutor-style Destiny prompt (see [setup guide](setup-windows.md) section 6), because the main use is daily questions and learning. The model is still Haiku (cheap and fast). Switching to Sonnet (~$20–25/month) for better tutoring is an open option.
 - **Network:**
-  - The PC was on the AT&T gateway's network (192.168.1.x), but Wi-Fi comes from Google Nest Wifi, which runs its own network (192.168.86.x), so Home Assistant couldn't reach the Voice PE.
-  - Fixed by moving the PC's Ethernet cable to the Nest router: the PC is now 192.168.86.143 and the Voice PE 192.168.86.32.
+  - The PC was on the AT&T gateway's network (192.168.1.x), but Wi-Fi comes from Google Nest Wifi, which runs its own network (a different subnet), so Home Assistant couldn't reach the Voice PE.
+  - Fixed by moving the PC's Ethernet cable to the Nest router: both devices are now on the Nest network (PC at `<PC_IP>`, Voice PE at `<VOICE_PE_IP>`).
   - The network is set to Private, with a firewall rule for TCP 8123 (Private profile only).
-  - Home Assistant's local URL is `http://192.168.86.143:8123`.
+  - Home Assistant's local URL is `http://<PC_IP>:8123`.
 - **Voice PE:**
   - Added via ESPHome by IP.
   - The setup wizard's "say the wake word again" step hung, so it was skipped.
